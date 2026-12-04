@@ -28,19 +28,19 @@
   },
   "dependencies": {
     "@nuxt/image": "^2.2.1",
-    "@nuxtjs/i18n": "^10.6.0",
+    "@nuxtjs/i18n": "^10.7.0",
     "@nuxtjs/plausible": "^4.1.0",
     "@wissem-industries/ui": "1.5.0",
-    "nuxt": "^4.6.4",
+    "nuxt": "^4.7.0",
     "valibot": "^1.5.0"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
-    "@biomejs/biome": "^2.6.8",
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.9",
     "@golar/vue": "0.1.11",
     "@playwright/test": "^1.65.1",
-    "@types/bun": "^1.4.4",
-    "@types/node": "^26.6.6",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.11",
     "golar": "0.1.11",
     "typescript": "^7.0.2"
   }
