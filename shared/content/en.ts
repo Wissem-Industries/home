@@ -150,7 +150,7 @@ export const en = {
       {
         title: 'Volunteer technical team',
         organization: "Rubik's Network",
-        period: 'Nov. 2022 – Present',
+        period: 'Nov. 2022 – Aug. 2026',
         location: 'Remote',
         thumbnail: '/images/rubiks.png',
         bullets: [
