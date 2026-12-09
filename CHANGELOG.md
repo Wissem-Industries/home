@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-09
+
 ### Changed
 
 - Rubik's Network experience shown as ended in August 2026 instead of ongoing.
