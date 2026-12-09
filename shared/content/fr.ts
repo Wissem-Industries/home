@@ -150,7 +150,7 @@ export const fr = {
       {
         title: 'Équipe technique bénévole',
         organization: 'Rubik’s Network',
-        period: 'Nov. 2022 – Présent',
+        period: 'Nov. 2022 – Août 2026',
         location: 'À distance',
         thumbnail: '/images/rubiks.png',
         bullets: [
