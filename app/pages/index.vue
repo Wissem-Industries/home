@@ -5,7 +5,6 @@ import { getLinkTarget, isExternalLink } from '#shared/utils/links'
 const { content } = usePortfolioContent()
 const localePath = useLocalePath()
 const { canonicalUrl, siteUrl } = useSiteSeo()
-const toast = useToast()
 const interestIcons = [
   'i-ri-radar-line',
   'i-ri-lifebuoy-line',
@@ -41,14 +40,6 @@ const education = computed(() =>
     bullets: item.details,
   })),
 )
-
-function announceResumeDownload() {
-  toast.add({
-    title: content.value.resume.label,
-    description: content.value.resume.started,
-    color: 'success',
-  })
-}
 
 usePageSeo(
   computed(() => ({
@@ -130,7 +121,8 @@ useJsonLd(
               variant="outline"
               size="lg"
               class="min-h-11 justify-center sm:min-h-0"
-              @click="announceResumeDownload"
+              :data-wi-say="content.resume.label"
+              :data-wi-text="content.resume.started"
             />
             <UButton
               :label="content.profile.contactCta"

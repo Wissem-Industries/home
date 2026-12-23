@@ -51,6 +51,20 @@ export function createContactSchema(messages: Record<ContactField, string>) {
   })
 }
 
+/** First error of each field, by field name. */
+export function contactErrors(
+  schema: ReturnType<typeof createContactSchema>,
+  body: unknown,
+): Partial<Record<ContactField, string>> {
+  const { issues } = v.safeParse(schema, body)
+  const errors: Partial<Record<ContactField, string>> = {}
+  for (const issue of issues ?? []) {
+    const field = issue.path?.[0].key as ContactField | undefined
+    if (field) errors[field] ??= issue.message
+  }
+  return errors
+}
+
 const apiSchema = createContactSchema({
   name: 'name',
   email: 'email',

@@ -1,5 +1,7 @@
 FROM oven/bun:1.4.5-alpine
+# Both values are written by prepare-dockerfile.mjs.
 ARG IMAGE_VERSION=dev
+ARG IMAGE_REVISION=unknown
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -7,13 +9,15 @@ ENV HOST=0.0.0.0
 ENV PORT=3000
 ENV NITRO_HOST=0.0.0.0
 ENV NITRO_PORT=3000
+ENV WSM_RELEASE=$IMAGE_VERSION
 
 COPY --chown=bun:bun .output ./.output
 LABEL org.opencontainers.image.title="Wissem Home" \
       org.opencontainers.image.description="Personal portfolio of Wissem Badraoui, built with Nuxt and Wissem UI" \
       org.opencontainers.image.source="https://github.com/Wissem-Industries/home" \
       org.opencontainers.image.url="https://www.wissem.pro" \
-      org.opencontainers.image.version=$IMAGE_VERSION
+      org.opencontainers.image.version=$IMAGE_VERSION \
+      org.opencontainers.image.revision=$IMAGE_REVISION
 
 USER bun
 EXPOSE 3000

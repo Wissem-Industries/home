@@ -4,6 +4,7 @@ import { SITE_ROUTES } from '#shared/utils/site'
 
 const { content, locale } = usePortfolioContent()
 const { setLocale } = useI18n()
+const switchLocalePath = useSwitchLocalePath()
 const { sitePath } = useSiteHost()
 
 const items = computed(() =>
@@ -16,11 +17,14 @@ const items = computed(() =>
   })),
 )
 
-const locales = [
-  { code: 'fr', icon: 'i-circle-flags-fr', label: 'Français' },
-  { code: 'en', icon: 'i-circle-flags-gb', label: 'English' },
-] satisfies Array<{ code: LocaleCode; icon: string; label: string }>
+const locales = computed(() =>
+  [
+    { code: 'fr', icon: 'i-circle-flags-fr', label: 'Français' },
+    { code: 'en', icon: 'i-circle-flags-gb', label: 'English' },
+  ].map((option) => ({ ...option, to: switchLocalePath(option.code as LocaleCode) })),
+)
 
+// Only on the Wissem UI host, served with Vue; elsewhere the menu follows its links.
 // setLocale also stores the language cookie: a plain link back to `/` would be
 // redirected to the language chosen before.
 function select(code: string) {

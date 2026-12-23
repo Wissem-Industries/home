@@ -22,6 +22,8 @@ export default defineEventHandler((event) => {
   const config = useRuntimeConfig(event).public
 
   if (isUiHost(url.hostname)) {
+    // The paths `/` and `/en` exist on both hosts: here they show interactive components.
+    getRouteRules(event).noScripts = undefined
     if (isUiPagePath(path)) return sendRedirect(event, toUiHostPath(path) + url.search, 301)
     if (SITE_PAGES.has(page)) {
       const target = toAbsoluteSiteUrl(path, normalizePublicSiteUrl(config.siteUrl))

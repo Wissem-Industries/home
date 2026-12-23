@@ -1,11 +1,16 @@
 import pkg from './package.json' with { type: 'json' }
+import { SITE_ROUTES } from './shared/utils/site'
 
 const siteUrl = process.env.NUXT_PUBLIC_SITE_URL || 'https://www.wissem.pro'
 const uiSiteUrl = process.env.NUXT_PUBLIC_UI_SITE_URL || 'https://ui.wissem.pro'
 const isDev = process.env.NODE_ENV === 'development'
 
+// Pages served without Vue; the Wissem UI host keeps it (server/middleware/hosts.ts).
+const lightPages = SITE_ROUTES.flatMap(({ path }) => [path, path === '/' ? '/en' : `/en${path}`])
+
 export default defineNuxtConfig({
   extends: ['@wissem-industries/ui'],
+  wiLight: { entry: 'light/main.ts' },
   compatibilityDate: '2026-09-19',
   devtools: { enabled: false },
   css: ['~/assets/css/app.css'],
@@ -64,6 +69,7 @@ export default defineNuxtConfig({
   // Files of public/ have no version in their name: a week in browsers and at Cloudflare, which
   // otherwise applies its own four hours.
   routeRules: {
+    ...Object.fromEntries(lightPages.map((path) => [path, { noScripts: true }])),
     '/images/**': { headers: { 'cache-control': 'public, max-age=604800' } },
     '/favicon.ico': { headers: { 'cache-control': 'public, max-age=604800' } },
     '/apple-touch-icon.png': { headers: { 'cache-control': 'public, max-age=604800' } },

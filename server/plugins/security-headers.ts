@@ -1,7 +1,8 @@
 // Security headers for every response, and a Content Security Policy for the HTML pages.
 //
-// Scripts and styles stay on this origin. Inline scripts are still allowed: Nuxt writes its
-// payload and the color-mode script inline, and the site renders no user content.
+// Scripts and styles stay on this origin. The pages served without Vue only accept their own
+// inline scripts, by hash (Wissem UI computes them). The Wissem UI host still allows them all: Nuxt
+// writes its payload inline there, and it renders no user content.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
@@ -35,7 +36,17 @@ export default defineNitroPlugin((nitroApp) => {
     removeResponseHeader(event, 'x-powered-by')
     const contentType = String(getResponseHeader(event, 'content-type') ?? '')
     if (contentType.startsWith('text/html')) {
-      setResponseHeader(event, 'content-security-policy', CONTENT_SECURITY_POLICY)
+      const hashes = event.context.wiScriptHashes as string[] | undefined
+      setResponseHeader(
+        event,
+        'content-security-policy',
+        hashes
+          ? CONTENT_SECURITY_POLICY.replace(
+              "script-src 'self' 'unsafe-inline'",
+              ["script-src 'self'", ...hashes].join(' '),
+            )
+          : CONTENT_SECURITY_POLICY,
+      )
     }
   })
 })

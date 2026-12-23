@@ -1,0 +1,112 @@
+import { toast } from '@wissem-industries/ui/app/light'
+import type { ContactErrorCode, ContactField } from '#shared/utils/contact'
+
+/** Texts rendered by the contact page, in its language. */
+export interface ContactFormTexts {
+  validation: Record<ContactField, string>
+  messages: Record<
+    | 'successTitle'
+    | 'successDescription'
+    | 'errorTitle'
+    | 'errorDescription'
+    | 'rateLimited'
+    | 'invalidPayload'
+    | 'unavailable',
+    string
+  >
+}
+
+/** Same rules as the API, loaded when the visitor first touches a field. */
+async function loadCheck(validation: ContactFormTexts['validation']) {
+  const { createContactSchema, contactErrors } = await import('#shared/utils/contact')
+  const schema = createContactSchema(validation)
+  return (body: unknown) => contactErrors(schema, body)
+}
+
+export function startContactForm(form: HTMLFormElement): void {
+  const { validation, messages } = JSON.parse(form.dataset.contact ?? '') as ContactFormTexts
+  let check: ReturnType<typeof loadCheck> | undefined
+  let tried = false
+  let sending = false
+
+  const load = () => {
+    check ??= loadCheck(validation)
+    return check
+  }
+  // The whole form is sent, hidden field included: the API uses it to spot bots.
+  const body = () => Object.fromEntries(new FormData(form))
+
+  function showError(field: HTMLInputElement | HTMLTextAreaElement, text?: string) {
+    const id = `${field.name}-error`
+    const shown = document.getElementById(id)
+    if (!text) {
+      shown?.remove()
+      field.removeAttribute('aria-invalid')
+      field.removeAttribute('aria-describedby')
+      return
+    }
+    const line = shown ?? document.createElement('p')
+    line.id = id
+    line.className = 'mt-2 text-sm text-error'
+    line.textContent = text
+    if (!shown) field.parentElement?.after(line)
+    field.setAttribute('aria-invalid', 'true')
+    field.setAttribute('aria-describedby', id)
+  }
+
+  async function validate() {
+    const errors = (await load())(body())
+    const fields = [
+      ...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        'input[name],textarea[name]',
+      ),
+    ]
+    for (const field of fields) showError(field, errors[field.name as ContactField])
+    return fields.find((field) => field.name in errors)
+  }
+
+  form.noValidate = true
+  form.addEventListener('focusin', load, { once: true })
+  form.addEventListener('input', () => {
+    if (tried) void validate()
+  })
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault()
+    if (sending) return
+    tried = true
+    const invalid = await validate()
+    if (invalid) return invalid.focus()
+
+    sending = true
+    const button = form.querySelector('[type="submit"]')
+    button?.setAttribute('aria-busy', 'true')
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body()),
+      })
+      if (!response.ok) {
+        const error = (await response.json().catch(() => null)) as {
+          data?: { code?: ContactErrorCode }
+        } | null
+        return toast(messages.errorTitle, errorText(error?.data?.code), 'error')
+      }
+      toast(messages.successTitle, messages.successDescription)
+      form.reset()
+      tried = false
+    } catch {
+      toast(messages.errorTitle, messages.errorDescription, 'error')
+    } finally {
+      sending = false
+      button?.removeAttribute('aria-busy')
+    }
+  })
+
+  function errorText(code?: ContactErrorCode) {
+    if (code === 'RATE_LIMITED') return messages.rateLimited
+    if (code === 'INVALID_PAYLOAD') return messages.invalidPayload
+    if (code === 'SERVICE_UNAVAILABLE') return messages.unavailable
+    return messages.errorDescription
+  }
+}

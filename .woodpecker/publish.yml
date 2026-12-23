@@ -1,4 +1,3 @@
-depends_on: [check]
 when:
   - event: tag
     ref: refs/tags/v*
@@ -18,39 +17,15 @@ steps:
     commands:
       - bun .woodpecker/github-deployment.mjs start
 
-  - name: install-and-verify-release
+  - name: promote-image
     image: oven/bun:alpine
     environment:
       GITHUB_PACKAGES_TOKEN:
         from_secret: github_packages_token
-      WSM_COOKIE_DOMAIN: .wissem.pro
     commands:
-      - printf '//npm.pkg.github.com/:_authToken=%s\n' "$${GITHUB_PACKAGES_TOKEN}" > /root/.npmrc
-      - bun install --frozen-lockfile
-      - rm -f /root/.npmrc
-      - test "v$(bun -p 'require("./package.json").version')" = "$${CI_COMMIT_TAG}"
-      - apk add --no-cache nodejs
-      - bun run check
-      - bun run build
-      - mkdir -p .ci-image-context
-      - cp -R .output .ci-image-context/.output
-      - cp .woodpecker/Dockerfile.runtime .ci-image-context/Dockerfile
-
-  - name: publish-image
-    image: woodpeckerci/plugin-kaniko:2.3.4
-    settings:
-      registry: ghcr.io
-      repo: wissem-industries/home
-      username: WissemBad
-      password:
-        from_secret: github_packages_token
-      context: .ci-image-context
-      dockerfile: .ci-image-context/Dockerfile
-      tags:
-        - ${CI_COMMIT_TAG}
-        - latest
-      build_args:
-        - IMAGE_VERSION=${CI_COMMIT_TAG}
+      - bun .woodpecker/promote-image.mjs home
+    depends_on:
+      - deployment-start
 
   - name: deploy-production
     image: oven/bun:alpine
@@ -60,14 +35,15 @@ steps:
     commands:
       - >-
         bun -e 'let error; for (let attempt = 0; attempt < 4; attempt++) { try { const response = await fetch(process.env.DOKPLOY_WEBHOOK_URL, { method: "POST", signal: AbortSignal.timeout(30000) }); if (response.ok) process.exit(0); error = new Error("Dokploy returned " + response.status) } catch (caught) { error = caught } await Bun.sleep(1000 * (attempt + 1)) } throw error'
+    depends_on:
+      - promote-image
 
   - name: verify-production
     image: oven/bun:alpine
-    environment:
-      PRODUCTION_URL: https://www.wissem.pro
     commands:
-      - >-
-        bun -e 'let error; for (let attempt = 0; attempt < 30; attempt++) { try { const response = await fetch(process.env.PRODUCTION_URL, { signal: AbortSignal.timeout(15000) }); if (response.ok) process.exit(0); error = new Error("Production returned " + response.status) } catch (caught) { error = caught } await Bun.sleep(10000) } throw error'
+      - bun .woodpecker/verify-production.mjs https://www.wissem.pro/health
+    depends_on:
+      - deploy-production
 
   - name: create-release
     image: oven/bun:alpine
@@ -76,6 +52,8 @@ steps:
         from_secret: github_packages_token
     commands:
       - bun .woodpecker/github-deployment.mjs release
+    depends_on:
+      - verify-production
 
   - name: deployment-success
     image: oven/bun:alpine
@@ -86,6 +64,8 @@ steps:
       DEPLOYMENT_URL: https://www.wissem.pro
     commands:
       - bun .woodpecker/github-deployment.mjs success
+    depends_on:
+      - create-release
 
   - name: deployment-failure
     image: oven/bun:alpine
@@ -95,5 +75,12 @@ steps:
       DEPLOYMENT_STATUS_DESCRIPTION: Échec du pipeline de publication
     commands:
       - bun .woodpecker/github-deployment.mjs failure
+    depends_on:
+      - deployment-start
+      - promote-image
+      - deploy-production
+      - verify-production
+      - create-release
+      - deployment-success
     when:
       - status: [failure]
