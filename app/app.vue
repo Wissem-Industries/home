@@ -10,10 +10,15 @@ const sameAs = computed(() =>
     .filter((link) => isExternalLink(link) && link !== siteUrl.value),
 )
 
+const { onUiHost } = useSiteHost()
+const stats = useRuntimeConfig().public.plausible as { domain?: string } | undefined
+
 useHead(() => ({
   titleTemplate: content.value.meta.titleTemplate,
   htmlAttrs: {
     lang: locale.value,
+    // Read by light/main.ts; the module of Plausible counts the visits of the other host.
+    ...(onUiHost ? {} : { 'data-stats-domain': stats?.domain }),
   },
   meta: [
     { charset: 'utf-8' },
@@ -81,5 +86,6 @@ useJsonLd(
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <WLightToasts v-if="!onUiHost" />
   </UApp>
 </template>

@@ -1,56 +1,18 @@
 <script setup lang="ts">
-import type { FormSubmitEvent } from '@nuxt/ui'
-import type { ContactErrorCode } from '#shared/utils/contact'
-import {
-  CONTACT_HONEYPOT_FIELD,
-  CONTACT_LIMITS,
-  createContactSchema,
-  createEmptyContactPayload,
-} from '#shared/utils/contact'
+import { CONTACT_HONEYPOT_FIELD, CONTACT_LIMITS } from '#shared/utils/contact'
 
 const { content } = usePortfolioContent()
 const { canonicalUrl, homeUrl } = useSiteSeo()
 const localePath = useLocalePath()
-const toast = useToast()
-const loading = ref(false)
-const state = reactive(createEmptyContactPayload())
-const schema = computed(() => createContactSchema(content.value.contact.validation))
+// Read by light/contact.ts, in the language of the page.
+const texts = computed(() => {
+  const { validation, messages } = content.value.contact
+  return JSON.stringify({ validation, messages })
+})
 // Fields read as cut into the glass: a thin ring over a translucent fill. Their 1px violet ring
 // replaces the global focus outline, which would double it.
 const fieldUi = {
   base: 'rounded-lg bg-default/40 py-2 ring-default focus-visible:outline-none! focus-visible:ring-1 focus-visible:ring-primary',
-}
-
-function getErrorMessage(code?: ContactErrorCode) {
-  if (code === 'RATE_LIMITED') return content.value.contact.messages.rateLimited
-  if (code === 'INVALID_PAYLOAD') return content.value.contact.messages.invalidPayload
-  if (code === 'SERVICE_UNAVAILABLE') return content.value.contact.messages.unavailable
-  return content.value.contact.messages.errorDescription
-}
-
-async function onSubmit(_event: FormSubmitEvent<unknown>) {
-  if (loading.value) return
-
-  loading.value = true
-  try {
-    // The whole state is sent, hidden field included: the API uses it to spot bots.
-    await $fetch('/api/contact', { method: 'POST', body: state })
-    toast.add({
-      title: content.value.contact.messages.successTitle,
-      description: content.value.contact.messages.successDescription,
-      color: 'success',
-    })
-    Object.assign(state, createEmptyContactPayload())
-  } catch (error) {
-    const code = (error as { data?: { data?: { code?: ContactErrorCode } } }).data?.data?.code
-    toast.add({
-      title: content.value.contact.messages.errorTitle,
-      description: getErrorMessage(code),
-      color: 'error',
-    })
-  } finally {
-    loading.value = false
-  }
 }
 
 usePageSeo(
@@ -95,7 +57,7 @@ useBreadcrumbJsonLd(
       </div>
 
       <WGlassCard v-reveal="1" class="h-full">
-        <UForm :schema="schema" :state="state" class="space-y-6" @submit="onSubmit">
+        <form method="post" action="/api/contact" class="space-y-6" :data-contact="texts">
           <div class="grid gap-5 sm:grid-cols-2">
             <UFormField
               name="name"
@@ -103,7 +65,6 @@ useBreadcrumbJsonLd(
               required
             >
               <UInput
-                v-model="state.name"
                 variant="outline"
                 :ui="fieldUi"
                 :placeholder="content.contact.fields.name.placeholder"
@@ -118,7 +79,6 @@ useBreadcrumbJsonLd(
               required
             >
               <UInput
-                v-model="state.email"
                 variant="outline"
                 :ui="fieldUi"
                 type="email"
@@ -136,7 +96,6 @@ useBreadcrumbJsonLd(
             required
           >
             <UInput
-              v-model="state.subject"
               variant="outline"
               :ui="fieldUi"
               :maxlength="CONTACT_LIMITS.subject.max"
@@ -151,7 +110,6 @@ useBreadcrumbJsonLd(
             required
           >
             <UTextarea
-              v-model="state.message"
               variant="outline"
               :ui="fieldUi"
               :maxlength="CONTACT_LIMITS.message.max"
@@ -166,7 +124,6 @@ useBreadcrumbJsonLd(
             <label>
               {{ content.contact.honeypotLabel }}
               <input
-                v-model="state.website"
                 type="text"
                 :name="CONTACT_HONEYPOT_FIELD"
                 tabindex="-1"
@@ -192,13 +149,12 @@ useBreadcrumbJsonLd(
             <UButton
               type="submit"
               :label="content.contact.submit"
-              :loading="loading"
               trailing-icon="i-ri-send-plane-line"
               size="lg"
               class="min-h-11 justify-center sm:min-h-0 sm:min-w-52"
             />
           </div>
-        </UForm>
+        </form>
       </WGlassCard>
     </WAmbient>
   </UContainer>

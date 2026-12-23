@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { ProjectCategory } from '#shared/content'
 import { PROJECT_CATEGORIES } from '#shared/content'
 import { toAbsoluteSiteUrl } from '#shared/utils/site'
 
@@ -43,10 +42,7 @@ useJsonLd(
   })),
 )
 
-type Filter = ProjectCategory | 'all'
-
-const filter = ref<Filter>('all')
-
+// The filter runs in the light script of Wissem UI (data-wi-filter).
 const filters = computed(() => [
   { value: 'all' as const, label: content.value.projectFilters.all },
   ...PROJECT_CATEGORIES.filter((category) =>
@@ -56,12 +52,6 @@ const filters = computed(() => [
     label: content.value.projectCategories[category],
   })),
 ])
-
-const visible = computed(() =>
-  content.value.projects.filter(
-    (project) => filter.value === 'all' || project.category === filter.value,
-  ),
-)
 </script>
 
 <template>
@@ -75,6 +65,7 @@ const visible = computed(() =>
     <WAmbient as="section" :intensity="0.16" class="space-y-8 border-t border-default py-10 sm:py-14">
       <div
         role="group"
+        data-wi-filter="project-list"
         :aria-label="content.projectFilters.label"
         class="wi-glass wi-glass--pill inline-flex max-w-full gap-1 overflow-x-auto p-1 [scrollbar-width:none]"
       >
@@ -82,23 +73,23 @@ const visible = computed(() =>
           v-for="item in filters"
           :key="item.value"
           :label="item.label"
-          :aria-pressed="filter === item.value"
-          :color="filter === item.value ? 'primary' : 'neutral'"
-          :variant="filter === item.value ? 'soft' : 'ghost'"
+          :aria-pressed="item.value === 'all'"
+          :color="item.value === 'all' ? 'primary' : 'neutral'"
+          :variant="item.value === 'all' ? 'soft' : 'ghost'"
           size="sm"
           class="min-h-11 shrink-0 rounded-full px-3.5 sm:min-h-0 sm:px-4"
-          @click="filter = item.value"
+          :data-value="item.value"
         />
       </div>
 
-      <div class="relative isolate space-y-6">
+      <div id="project-list" class="relative isolate space-y-6">
         <GlassShapes layout="list" />
         <ProjectCard
-          v-for="(project, index) in visible"
+          v-for="(project, index) in content.projects"
           :key="project.id"
+          :data-wi-item="project.category"
           :project="project"
           :actions="content.projectActions"
-          :reverse="index % 2 === 1"
           :eager="index === 0"
           heading-level="h2"
         />

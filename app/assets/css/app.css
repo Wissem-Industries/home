@@ -287,3 +287,10 @@ main {
     animation-duration: 13s;
   }
 }
+
+/* One cover out of two on the right, among the projects the filter shows. */
+@media (width >= 64rem) {
+  #project-list > :nth-child(even of [data-wi-item]:not([hidden])) .project-cover {
+    order: 2;
+  }
+}

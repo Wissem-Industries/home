@@ -13,7 +13,6 @@ const STATUS_DOTS = {
 defineProps<{
   project: Project
   actions: { view: string; repo: string; private: string }
-  reverse?: boolean
   compact?: boolean
   eager?: boolean
   /** Level of the project title in the page outline. */
@@ -37,8 +36,7 @@ const { assetVersion } = useRuntimeConfig().public
       :class="compact ? 'grid-rows-[12rem_1fr]' : 'lg:grid-cols-2'"
     >
       <div
-        class="relative min-h-48 overflow-hidden bg-muted"
-        :class="!compact && reverse ? 'lg:order-2' : undefined"
+        class="project-cover relative min-h-48 overflow-hidden bg-muted"
       >
         <NuxtPicture
           :src="project.image"

@@ -4,10 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-23
+
 ### Changed
 
+- The pages of the portfolio no longer send Vue to the browser: the home page goes from about 286 KB to 6 KB of JavaScript, with the same look and the same functions. The Wissem UI page keeps Vue for its interactive components.
+- The rules of the contact form load when a field is first touched.
 - The image is built once, on `main`, after the checks; the release tag publishes that same image without installing, testing or building again.
 - `/health` answers with the running version, and a release is confirmed only once production runs it.
+- Wissem UI 1.6.0: only the styles in use are sent, and the language menu shows the current language.
+
+### Security
+
+- These pages only run their own scripts: an inline script that the site did not write is refused.
 
 ## [1.9.1] - 2026-12-09
 
