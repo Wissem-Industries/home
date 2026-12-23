@@ -8,7 +8,7 @@
         "@nuxt/image": "^2.2.1",
         "@nuxtjs/i18n": "^10.7.0",
         "@nuxtjs/plausible": "^4.1.0",
-        "@wissem-industries/ui": "1.6.1",
+        "@wissem-industries/ui": "1.6.2",
         "nuxt": "^4.7.0",
         "valibot": "^1.5.0",
       },
@@ -815,7 +815,7 @@
 
     "@vueuse/shared": ["@vueuse/shared@14.4.0", "", { "peerDependencies": { "vue": "^3.5.0" } }, "sha512-JRgY90Sz8DDtPMsaDflvPMp9xYk69JZAmbuDvAquUVXKr2gEjqtzGNTTthLfckH0BzBqvnu31gb4a8TGLRe79g=="],
 
-    "@wissem-industries/ui": ["@wissem-industries/ui@1.6.1", "https://npm.pkg.github.com/download/@wissem-industries/ui/1.6.1/7778c8bd7ca4962f7c9b4a2edafccb89debe0b02", { "dependencies": { "@fontsource-variable/funnel-display": "5.3.0", "@fontsource-variable/funnel-sans": "5.3.0", "@fontsource-variable/geist": "^5.3.0", "@fontsource-variable/geist-mono": "^5.3.0", "@iconify-json/circle-flags": "^1.2.14", "@iconify-json/ri": "^1.2.10", "@nuxt/ui": "^4.12.0", "tailwindcss": "^4.3.5" } }, "sha512-nSL8gZAHnWzJ2rhrJBmRFL3zUSTM1UFZqboXSV/TrrbXA0BUPn3V80wgL5kKkValJDXanEhAX3dx3pW7iluZlw=="],
+    "@wissem-industries/ui": ["@wissem-industries/ui@1.6.2", "https://npm.pkg.github.com/download/@wissem-industries/ui/1.6.2/334fdee43505b6ce9e7f207f7ffba20edc862e93", { "dependencies": { "@fontsource-variable/funnel-display": "5.3.0", "@fontsource-variable/funnel-sans": "5.3.0", "@fontsource-variable/geist": "^5.3.0", "@fontsource-variable/geist-mono": "^5.3.0", "@iconify-json/circle-flags": "^1.2.14", "@iconify-json/ri": "^1.2.10", "@nuxt/ui": "^4.12.0", "tailwindcss": "^4.3.5" } }, "sha512-AKL0LGeqOyRjFKJKSQ4ukZ+RZK8wf367op2B+v0G1CV+bSrhx4G8y8BA4uzu1VKntGjWJZEEP3cIz3V97mdsPw=="],
 
     "abbrev": ["abbrev@3.0.1", "", {}, "sha512-AO2ac6pjRB3SJmGJo+v5/aK6Omggp6fsLrs6wN9bd35ulu4cCwaAU9+7ZhXjeqHVkaHThLuzH0nZr0YpCDhygg=="],
 

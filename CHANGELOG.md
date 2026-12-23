@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.10.1] - 2026-12-23
+
+### Fixed
+
+- A dark theme no longer starts light: the script that applies the theme before the first paint was refused by the new script policy (Wissem UI 1.6.2). A browser test now fails on any blocked script.
+
 ## [1.10.0] - 2026-12-23
 
 ### Changed
