@@ -501,10 +501,11 @@ export const fr = {
       successDescription: 'Merci pour votre message. Une réponse sera apportée dès que possible.',
       errorTitle: 'Envoi impossible',
       errorDescription:
-        'Une erreur est survenue lors de l’envoi du message. Merci de réessayer plus tard.',
-      rateLimited: 'Trop de tentatives, réessaie dans quelques minutes.',
+        'Votre message n’a pas été transmis. Il est toujours dans le formulaire : vous pouvez réessayer.',
+      rateLimited: 'Trop de tentatives. Merci de réessayer dans quelques minutes.',
       invalidPayload: 'Les données du formulaire sont invalides.',
-      unavailable: 'Le service de contact est indisponible.',
+      unavailable:
+        'Le service de contact est indisponible. Vous pouvez écrire à l’adresse email de cette page.',
     },
   },
   legal: {

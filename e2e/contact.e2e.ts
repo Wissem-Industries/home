@@ -1,10 +1,17 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 
 const valid = {
   name: 'Ada Lovelace',
   email: 'ada@example.com',
   subject: 'Collaboration',
   message: 'Un message assez long pour passer la validation.',
+}
+
+async function fill(page: Page) {
+  await page.getByRole('textbox', { name: 'Nom' }).fill(valid.name)
+  await page.getByRole('textbox', { name: 'Email' }).fill(valid.email)
+  await page.getByRole('textbox', { name: 'Sujet' }).fill(valid.subject)
+  await page.getByRole('textbox', { name: 'Message' }).fill(valid.message)
 }
 
 test.describe('contact form', () => {
@@ -32,16 +39,72 @@ test.describe('contact form', () => {
 
     await page.goto('/contact')
     await page.waitForLoadState('networkidle')
-    await page.getByRole('textbox', { name: 'Nom' }).fill(valid.name)
-    await page.getByRole('textbox', { name: 'Email' }).fill(valid.email)
-    await page.getByRole('textbox', { name: 'Sujet' }).fill(valid.subject)
-    await page.getByRole('textbox', { name: 'Message' }).fill(valid.message)
+    await fill(page)
     await page.getByRole('button', { name: 'Envoyer le message' }).click()
 
-    await expect(page.getByText('Message envoyé', { exact: true })).toBeVisible()
+    await expect(page.getByRole('status')).toContainText('Message envoyé.')
     await expect(page.getByRole('textbox', { name: 'Nom' })).toHaveValue('')
     expect(body).toMatchObject(valid)
     expect(body?.website).toBe('')
+  })
+
+  test('says beside the button that a message was not sent, and keeps it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 740 })
+    await page.goto('/contact')
+    await page.waitForLoadState('networkidle')
+    await fill(page)
+    await page.route('**/api/contact', (route) => route.abort('internetdisconnected'))
+    await page.getByRole('button', { name: 'Envoyer le message' }).click()
+
+    await expect(page.getByRole('status')).toContainText('Envoi impossible.')
+    await expect(page.getByRole('status')).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('textbox', { name: 'Message' })).toHaveValue(valid.message)
+  })
+
+  test('sends once, even when the check of the fields is slow or missing', async ({ page }) => {
+    let sent = 0
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+    await page.route('**/api/contact', async (route) => {
+      sent += 1
+      await wait(500)
+      await route.fulfill({ json: { ok: true } })
+    })
+    for (const missing of [false, true]) {
+      sent = 0
+      await page.goto('/contact')
+      await page.waitForLoadState('networkidle')
+      await page.route('**/*.js', async (route) => {
+        if (missing) return route.abort('internetdisconnected')
+        await wait(500)
+        await route.continue()
+      })
+      await fill(page)
+      const button = page.getByRole('button', { name: 'Envoyer le message' })
+      await button.click()
+      // Playwright would wait for the button to be ready again; an impatient finger does not.
+      await button.click({ force: true })
+      await expect(page.getByRole('status')).toContainText('Message envoyé.')
+      expect(sent).toBe(1)
+      await page.unroute('**/*.js')
+    }
+  })
+
+  test('works without JavaScript', async ({ browser, request }) => {
+    // The bot answer is the one of a delivered message, and never reaches Telegram.
+    const answer = await request.post('/api/contact?lang=en', {
+      form: { ...valid, website: 'https://spam.example' },
+      maxRedirects: 0,
+    })
+    expect(answer.status()).toBe(303)
+    expect(answer.headers().location).toBe('/en/contact?sent')
+
+    const page = await browser.newPage({ javaScriptEnabled: false })
+    await page.goto('/contact')
+    await page.getByRole('button', { name: 'Envoyer le message' }).click()
+    await expect(page, 'the browser asks for the missing fields').toHaveURL(/\/contact$/)
+    await page.goto('/contact?sent')
+    await expect(page.getByRole('status')).toContainText('Message envoyé.')
+    await page.close()
   })
 
   test('keeps the honeypot out of reach of people and assistive technologies', async ({ page }) => {

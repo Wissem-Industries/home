@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [1.10.2] - 2026-12-24
 
+### Fixed
+
+- The contact form says beside its button whether the message left, and the text stays there. A failure used to show for five seconds, over the button on a phone.
+- Two quick presses no longer send the message twice, and a check that could not be loaded no longer matters: the server checks the message.
+- The contact form works without JavaScript.
+- The edges of its fields can be seen (Wissem UI 1.7.0), and screen readers announce the required ones.
+
 ### Security
 
 - A request body over 1 MB is refused before it is read (Wissem UI 1.7.0). The server used to keep any body in memory, up to 128 MB each.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { CONTACT_HONEYPOT_FIELD, CONTACT_LIMITS } from '#shared/utils/contact'
 
-const { content } = usePortfolioContent()
+const { content, locale } = usePortfolioContent()
 const { canonicalUrl, homeUrl } = useSiteSeo()
 const localePath = useLocalePath()
 // Read by light/contact.ts, in the language of the page.
@@ -9,10 +9,12 @@ const texts = computed(() => {
   const { validation, messages } = content.value.contact
   return JSON.stringify({ validation, messages })
 })
+// Where a form sent without its script comes back (server/api/contact.post.ts).
+const sent = 'sent' in useRoute().query
 // Fields read as cut into the glass: a thin ring over a translucent fill. Their 1px violet ring
 // replaces the global focus outline, which would double it.
 const fieldUi = {
-  base: 'rounded-lg bg-default/40 py-2 ring-default focus-visible:outline-none! focus-visible:ring-1 focus-visible:ring-primary',
+  base: 'rounded-lg bg-default/40 py-2 focus-visible:outline-none! focus-visible:ring-1 focus-visible:ring-primary',
 }
 
 usePageSeo(
@@ -57,7 +59,7 @@ useBreadcrumbJsonLd(
       </div>
 
       <WGlassCard v-reveal="1" class="h-full">
-        <form method="post" action="/api/contact" class="space-y-6" :data-contact="texts">
+        <form method="post" :action="`/api/contact?lang=${locale}`" class="space-y-6" :data-contact="texts">
           <div class="grid gap-5 sm:grid-cols-2">
             <UFormField
               name="name"
@@ -65,10 +67,12 @@ useBreadcrumbJsonLd(
               required
             >
               <UInput
+                required
                 variant="outline"
                 :ui="fieldUi"
                 :placeholder="content.contact.fields.name.placeholder"
                 autocomplete="name"
+                :minlength="CONTACT_LIMITS.name.min"
                 :maxlength="CONTACT_LIMITS.name.max"
                 class="w-full"
               />
@@ -79,6 +83,7 @@ useBreadcrumbJsonLd(
               required
             >
               <UInput
+                required
                 variant="outline"
                 :ui="fieldUi"
                 type="email"
@@ -96,8 +101,10 @@ useBreadcrumbJsonLd(
             required
           >
             <UInput
+              required
               variant="outline"
               :ui="fieldUi"
+              :minlength="CONTACT_LIMITS.subject.min"
               :maxlength="CONTACT_LIMITS.subject.max"
               :placeholder="content.contact.fields.subject.placeholder"
               class="w-full"
@@ -110,8 +117,10 @@ useBreadcrumbJsonLd(
             required
           >
             <UTextarea
+              required
               variant="outline"
               :ui="fieldUi"
+              :minlength="CONTACT_LIMITS.message.min"
               :maxlength="CONTACT_LIMITS.message.max"
               :placeholder="content.contact.fields.message.placeholder"
               :rows="9"
@@ -154,6 +163,13 @@ useBreadcrumbJsonLd(
               class="min-h-11 justify-center sm:min-h-0 sm:min-w-52"
             />
           </div>
+
+          <!-- Filled by light/contact.ts, beside the button. -->
+          <p
+            role="status"
+            data-outcome
+            class="text-sm font-medium text-success empty:sr-only"
+          >{{ sent ? `${content.contact.messages.successTitle}. ${content.contact.messages.successDescription}` : '' }}</p>
         </form>
       </WGlassCard>
     </WAmbient>
