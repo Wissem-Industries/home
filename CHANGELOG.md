@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-24
+
+### Security
+
+- A request body over 1 MB is refused before it is read (Wissem UI 1.7.0). The server used to keep any body in memory, up to 128 MB each.
+
+### Changed
+
+- A new version only receives visitors once it answers, and one that cannot start leaves the previous one in place: the image now carries a health check. A server silent for more than five minutes is restarted.
+- Every page, the resume included, is opened in a real browser before a release, on a wide screen and on a small phone, with the check shared by all the sites.
+- Dependencies updated: Nuxt 4.7.1, the Plausible module 5, i18n 10.8, Valibot 1.6 and Wissem UI 1.7.0.
+
 ## [1.10.1] - 2026-12-23
 
 ### Fixed
