@@ -2,10 +2,7 @@ import * as v from 'valibot'
 
 export type ContactField = 'name' | 'email' | 'subject' | 'message'
 export type ContactErrorCode =
-  | 'INVALID_PAYLOAD'
-  | 'RATE_LIMITED'
-  | 'SERVICE_UNAVAILABLE'
-  | 'DELIVERY_FAILED'
+  'INVALID_PAYLOAD' | 'RATE_LIMITED' | 'SERVICE_UNAVAILABLE' | 'DELIVERY_FAILED'
 
 // The message goes into one Telegram message, which is limited to 4096
 // characters once escaped.

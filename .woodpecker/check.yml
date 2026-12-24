@@ -25,9 +25,9 @@ steps:
       - install
 
   - name: e2e
-    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
     commands:
-      - npm install --global bun@1.4.4
+      - npm install --global bun@1.4.5
       - bun run test:e2e
     depends_on:
       - check
@@ -43,7 +43,7 @@ steps:
 
   # A pull request only builds the image when the image itself changes.
   - name: container-dry-run
-    image: woodpeckerci/plugin-kaniko:2.3.4
+    image: woodpeckerci/plugin-kaniko:2.3.5
     settings:
       dry-run: true
       repo: wissem-industries/home
@@ -60,7 +60,7 @@ steps:
 
   # The release tag renames this image: what is published is what was tested here.
   - name: publish-commit-image
-    image: woodpeckerci/plugin-kaniko:2.3.4
+    image: woodpeckerci/plugin-kaniko:2.3.5
     settings:
       registry: ghcr.io
       repo: wissem-industries/home
