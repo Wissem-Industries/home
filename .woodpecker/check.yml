@@ -27,7 +27,7 @@ steps:
   - name: e2e
     image: mcr.microsoft.com/playwright:v1.66.1-noble
     commands:
-      - npm install --global bun@1.4.5
+      - npm install --global bun@1.5.0
       # The packages come from an Alpine image: this one needs its own build of sharp for the images.
       - bun install --frozen-lockfile --ignore-scripts
       - bun run test:e2e
