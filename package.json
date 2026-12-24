@@ -30,7 +30,7 @@
     "@nuxt/image": "^2.2.1",
     "@nuxtjs/i18n": "^10.8.0",
     "@nuxtjs/plausible": "^5.0.0",
-    "@wissem-industries/ui": "1.7.0",
+    "@wissem-industries/ui": "1.7.1",
     "nuxt": "^4.7.1",
     "valibot": "^1.6.0"
   },

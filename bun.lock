@@ -8,17 +8,17 @@
         "@nuxt/image": "^2.2.1",
         "@nuxtjs/i18n": "^10.8.0",
         "@nuxtjs/plausible": "^5.0.0",
-        "@wissem-industries/ui": "1.6.2",
+        "@wissem-industries/ui": "1.7.1",
         "nuxt": "^4.7.1",
         "valibot": "^1.6.0",
       },
       "devDependencies": {
-        "@axe-core/playwright": "^4.14.1",
         "@biomejs/biome": "^2.6.11",
         "@golar/vue": "0.1.11",
         "@playwright/test": "^1.66.1",
         "@types/bun": "^1.4.5",
         "@types/node": "^26.6.12",
+        "axe-core": "^4.14.1",
         "golar": "0.1.11",
         "typescript": "^7.0.2",
       },
@@ -28,8 +28,6 @@
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
 
     "@antfu/install-pkg": ["@antfu/install-pkg@2.1.0", "", { "dependencies": { "package-manager-detector": "^1.8.0", "tinyexec": "^1.3.1" } }, "sha512-sdg9NxU3zR4Mnawfbc/x6GB5Wf17WYud5qOuEuxXjaKpYpMkISSJEjItGebXJ2bQ4DIcly4NYH23mtkGJjvKUw=="],
-
-    "@axe-core/playwright": ["@axe-core/playwright@4.14.1", "", { "dependencies": { "axe-core": "~4.14.1" }, "peerDependencies": { "playwright-core": ">= 1.0.0" } }, "sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg=="],
 
     "@babel/code-frame": ["@babel/code-frame@8.1.8", "", { "dependencies": { "@babel/helper-validator-identifier": "^8.1.8", "js-tokens": "^10.0.0" } }, "sha512-hGrKOLATDcAKhbZEZOvVCXmdPaDKNoD415hYBRtZ8uzfDmibQ9kYYOnemmQ/jQMrcocBrZc2cXuSyEjQB3+6nw=="],
 
@@ -185,9 +183,9 @@
 
     "@floating-ui/vue": ["@floating-ui/vue@2.0.1", "", { "dependencies": { "@floating-ui/dom": "^1.8.0", "@floating-ui/utils": "^0.2.12" }, "peerDependencies": { "vue": ">=3.3.0" } }, "sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA=="],
 
-    "@fontsource-variable/funnel-display": ["@fontsource-variable/funnel-display@5.3.0", "", {}, "sha512-o/12lyrfflx5QAQFa+hAl0uBeWoBUAm5w71j+KssBseo++XJT3tnveDSg5IAnAdiclQHfFuEZiL5Wn2BjuFxtw=="],
+    "@fontsource-variable/funnel-display": ["@fontsource-variable/funnel-display@5.3.1", "", {}, "sha512-u5GTyNMjwzSlx4257sVfzeZY+nbiSJAYrGLtYVWJVaQMwwn3kQyF4HEPtXBlkMjyA1sNI41KI+csJDUfuRWWuA=="],
 
-    "@fontsource-variable/funnel-sans": ["@fontsource-variable/funnel-sans@5.3.0", "", {}, "sha512-NOgHy3KWMAJdl33XSESit33nI8vlFZh8/0E3tLD7z5jJA5gQoLeUkFcZtxehVVkyYpAZ747tF8O/kAHXXa96ZA=="],
+    "@fontsource-variable/funnel-sans": ["@fontsource-variable/funnel-sans@5.3.1", "", {}, "sha512-7LFRRfP7oJc16Z78xmHuDRD4Q3NmgZhKC+JfVnb/QvsGrWiqEjFsSQiqjTpBn/29BOyd0m1EzxZfKWkTRJ2wMQ=="],
 
     "@fontsource-variable/geist": ["@fontsource-variable/geist@5.3.1", "", {}, "sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w=="],
 
@@ -793,7 +791,7 @@
 
     "@vueuse/shared": ["@vueuse/shared@14.4.0", "", { "peerDependencies": { "vue": "^3.5.0" } }, "sha512-JRgY90Sz8DDtPMsaDflvPMp9xYk69JZAmbuDvAquUVXKr2gEjqtzGNTTthLfckH0BzBqvnu31gb4a8TGLRe79g=="],
 
-    "@wissem-industries/ui": ["@wissem-industries/ui@1.6.2", "https://npm.pkg.github.com/download/@wissem-industries/ui/1.6.2/334fdee43505b6ce9e7f207f7ffba20edc862e93", { "dependencies": { "@fontsource-variable/funnel-display": "5.3.0", "@fontsource-variable/funnel-sans": "5.3.0", "@fontsource-variable/geist": "^5.3.0", "@fontsource-variable/geist-mono": "^5.3.0", "@iconify-json/circle-flags": "^1.2.14", "@iconify-json/ri": "^1.2.10", "@nuxt/ui": "^4.12.0", "tailwindcss": "^4.3.5" } }, "sha512-AKL0LGeqOyRjFKJKSQ4ukZ+RZK8wf367op2B+v0G1CV+bSrhx4G8y8BA4uzu1VKntGjWJZEEP3cIz3V97mdsPw=="],
+    "@wissem-industries/ui": ["@wissem-industries/ui@1.7.1", "https://npm.pkg.github.com/download/@wissem-industries/ui/1.7.1/87c89c9b20ad84606e0d43668102e5f667feedf9", { "dependencies": { "@fontsource-variable/funnel-display": "5.3.1", "@fontsource-variable/funnel-sans": "5.3.1", "@fontsource-variable/geist": "^5.3.1", "@fontsource-variable/geist-mono": "^5.3.1", "@iconify-json/circle-flags": "^1.2.15", "@iconify-json/ri": "^1.2.10", "@nuxt/ui": "^4.13.3", "tailwindcss": "^4.3.5" }, "peerDependencies": { "axe-core": "^4.14.1", "playwright-core": "^1.65.0" } }, "sha512-2QZe3M5537sB9kVw0e0vyuh9U0mtvpq63DvCecmZlrnM5alJNrsFRikwJhXVSKT3S8uT1mFWwtAbgW9K7qmcZw=="],
 
     "abbrev": ["abbrev@3.0.1", "", {}, "sha512-AO2ac6pjRB3SJmGJo+v5/aK6Omggp6fsLrs6wN9bd35ulu4cCwaAU9+7ZhXjeqHVkaHThLuzH0nZr0YpCDhygg=="],
 
