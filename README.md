@@ -12,7 +12,7 @@ The resume is not stored here: `/cv.pdf`, `/en/cv.pdf` and their images relay th
 
 ## Development
 
-Requires Bun 1.4 and a GitHub token with `read:packages` in your user `.npmrc` (for `@wissem-industries/ui`).
+Requires Bun 1.5 and a GitHub token with `read:packages` in your user `.npmrc` (for `@wissem-industries/ui`).
 
 ```bash
 bun install
