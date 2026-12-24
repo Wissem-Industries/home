@@ -1,4 +1,3 @@
-import { toast } from '@wissem-industries/ui/app/light'
 import type { ContactErrorCode, ContactField } from '#shared/utils/contact'
 
 /** Texts rendered by the contact page, in its language. */
@@ -25,12 +24,17 @@ async function loadCheck(validation: ContactFormTexts['validation']) {
 
 export function startContactForm(form: HTMLFormElement): void {
   const { validation, messages } = JSON.parse(form.dataset.contact ?? '') as ContactFormTexts
+  const outcome = form.querySelector<HTMLElement>('[data-outcome]')
   let check: ReturnType<typeof loadCheck> | undefined
   let tried = false
   let sending = false
 
+  // Only a help: when it could not be loaded, the API checks the message.
   const load = () => {
-    check ??= loadCheck(validation)
+    check ??= loadCheck(validation).catch(() => {
+      check = undefined
+      return () => ({})
+    })
     return check
   }
   // The whole form is sent, hidden field included: the API uses it to spot bots.
@@ -65,6 +69,14 @@ export function startContactForm(form: HTMLFormElement): void {
     return fields.find((field) => field.name in errors)
   }
 
+  function tell(failed: boolean, title = '', text = '') {
+    if (!outcome) return
+    outcome.classList.toggle('text-error', failed)
+    outcome.classList.toggle('text-success', !failed)
+    outcome.textContent = title && `${title}. ${text}`
+    if (title) outcome.scrollIntoView({ block: 'nearest' })
+  }
+
   form.noValidate = true
   form.addEventListener('focusin', load, { once: true })
   form.addEventListener('input', () => {
@@ -73,33 +85,34 @@ export function startContactForm(form: HTMLFormElement): void {
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
     if (sending) return
-    tried = true
-    const invalid = await validate()
-    if (invalid) return invalid.focus()
-
     sending = true
+    tried = true
+    tell(false)
     const button = form.querySelector('[type="submit"]')
-    button?.setAttribute('aria-busy', 'true')
+    button?.setAttribute('aria-disabled', 'true')
     try {
+      const invalid = await validate()
+      if (invalid) return invalid.focus()
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body()),
+        signal: AbortSignal.timeout(20_000),
       })
       if (!response.ok) {
         const error = (await response.json().catch(() => null)) as {
           data?: { code?: ContactErrorCode }
         } | null
-        return toast(messages.errorTitle, errorText(error?.data?.code), 'error')
+        return tell(true, messages.errorTitle, errorText(error?.data?.code))
       }
-      toast(messages.successTitle, messages.successDescription)
+      tell(false, messages.successTitle, messages.successDescription)
       form.reset()
       tried = false
     } catch {
-      toast(messages.errorTitle, messages.errorDescription, 'error')
+      tell(true, messages.errorTitle, messages.errorDescription)
     } finally {
       sending = false
-      button?.removeAttribute('aria-busy')
+      button?.removeAttribute('aria-disabled')
     }
   })
 

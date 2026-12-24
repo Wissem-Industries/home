@@ -494,10 +494,12 @@ export const en = {
       successDescription:
         'Thank you for your message. A reply will be provided as soon as possible.',
       errorTitle: 'Unable to send',
-      errorDescription: 'An error occurred while sending the message. Please try again later.',
+      errorDescription:
+        'Your message was not delivered. It is still in the form: you can try again.',
       rateLimited: 'Too many attempts. Please try again in a few minutes.',
       invalidPayload: 'The form data is invalid.',
-      unavailable: 'The contact service is unavailable.',
+      unavailable:
+        'The contact service is unavailable. You can write to the email address on this page.',
     },
   },
   legal: {

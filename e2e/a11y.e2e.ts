@@ -1,39 +1,14 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { inspectPage, visitors } from '@wissem-industries/ui/testing/page.js'
+import { SITE_ROUTES } from '../shared/utils/site'
 
-const pages = [
-  '/',
-  '/projects',
-  '/contact',
-  '/legal',
-  '/privacy',
-  '/en',
-  '/en/projects',
-  '/en/contact',
-  '/en/legal',
-  '/en/privacy',
-]
+const pages = SITE_ROUTES.flatMap(({ path }) => [path, `/en${path}`.replace(/\/$/, '')])
 
-for (const scheme of ['light', 'dark'] as const) {
+for (const [screen, visitor] of Object.entries(visitors)) {
   for (const path of pages) {
-    test(`${path} has no serious accessibility violation (${scheme})`, async ({ browser }) => {
-      const context = await browser.newContext({ colorScheme: scheme })
-      const page = await context.newPage()
-      await page.goto(path, { waitUntil: 'networkidle' })
-
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze()
-      const blocking = violations.filter(
-        (violation) => violation.impact === 'serious' || violation.impact === 'critical',
-      )
-
-      expect(
-        blocking.map((violation) => ({
-          id: violation.id,
-          targets: violation.nodes.map((node) => node.target.join(' ')),
-        })),
-      ).toEqual([])
+    test(`${path} is readable (${screen})`, async ({ browser }) => {
+      const context = await browser.newContext(visitor)
+      expect(await inspectPage(await context.newPage(), path)).toEqual([])
       await context.close()
     })
   }

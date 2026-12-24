@@ -33,16 +33,22 @@ export default defineEventHandler(async (event) => {
   }
   const raw = await readRawBody(event)
   if (raw && raw.length > MAX_BODY_BYTES) fail(413, 'INVALID_PAYLOAD')
+  // The browser sends the form itself when the script of the page did not run.
+  const plain = /^application\/x-www-form-urlencoded/.test(getHeader(event, 'content-type') ?? '')
   let body: unknown
   try {
-    body = raw ? JSON.parse(raw) : undefined
+    body = plain ? Object.fromEntries(new URLSearchParams(raw)) : JSON.parse(raw ?? '')
   } catch {
     fail(400, 'INVALID_PAYLOAD')
   }
+  const accept = () =>
+    plain
+      ? sendRedirect(event, `${getQuery(event).lang === 'en' ? '/en' : ''}/contact?sent`, 303)
+      : { ok: true as const }
 
   const { payload, isBot } = parseContactBody(body)
   // Bots get the same answer as a delivered message, so they learn nothing.
-  if (isBot) return { ok: true as const }
+  if (isBot) return accept()
   if (!payload) fail(400, 'INVALID_PAYLOAD')
 
   const config = useRuntimeConfig(event)
@@ -78,5 +84,5 @@ export default defineEventHandler(async (event) => {
   const result = await response.json().catch(() => null)
   if (!response.ok || !(result as { ok?: boolean } | null)?.ok) fail(502, 'DELIVERY_FAILED')
 
-  return { ok: true as const }
+  return accept()
 })

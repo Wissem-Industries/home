@@ -86,6 +86,5 @@ useJsonLd(
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
-    <WLightToasts v-if="!onUiHost" />
   </UApp>
 </template>

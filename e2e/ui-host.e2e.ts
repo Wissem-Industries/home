@@ -1,5 +1,5 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { inspectPage } from '@wissem-industries/ui/testing/page.js'
 
 // playwright.config.ts serves the UI host on ui.localhost, next to the main site on localhost.
 const uiHost = (path: string) => new URL(path, 'http://ui.localhost:4173').toString()
@@ -13,17 +13,10 @@ test.describe('Wissem UI host', () => {
     ['/en', 'Colours'],
   ] as const) {
     test(`${path} renders the UI page`, async ({ page }) => {
-      await page.goto(uiHost(path), { waitUntil: 'networkidle' })
+      expect(await inspectPage(page, uiHost(path))).toEqual([])
       await expect(page.locator('h1')).toHaveText('Wissem UI')
       await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible()
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', uiHost(path))
-
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze()
-      expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual(
-        [],
-      )
     })
   }
 

@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-24
+
+### Fixed
+
+- The contact form says beside its button whether the message left, and the text stays there. A failure used to show for five seconds, over the button on a phone.
+- Two quick presses no longer send the message twice, and a check that could not be loaded no longer matters: the server checks the message.
+- The contact form works without JavaScript.
+- The edges of its fields can be seen (Wissem UI 1.7.1), and screen readers announce the required ones.
+
+### Security
+
+- A request body over 1 MB is refused before it is read (Wissem UI 1.7.1). The server used to keep any body in memory, up to 128 MB each.
+
+### Changed
+
+- A new version only receives visitors once it answers, and one that cannot start leaves the previous one in place: the image now carries a health check. A server silent for more than five minutes is restarted.
+- Every page, the resume included, is opened in a real browser before a release, on a wide screen and on a small phone, with the check shared by all the sites.
+- `Permissions-Policy` no longer names `browsing-topics`: browsers have dropped it, and every page logged a warning.
+- Dependencies updated: Nuxt 4.7.1, the Plausible module 5, i18n 10.8, Valibot 1.6 and Wissem UI 1.7.1.
+
 ## [1.10.1] - 2026-12-23
 
 ### Fixed
