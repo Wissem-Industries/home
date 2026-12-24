@@ -21,7 +21,7 @@ Wissem Home est le portfolio public de Wissem’s Industries, actuellement en g�
 
 ## Stack et livraison
 
-- Nuxt 4, Vue 3, TypeScript, Bun 1.4.x, Biome 2 et `@wissem-industries/ui`. Installer avec `bun install --frozen-lockfile`; utiliser `bun run check` avant une livraison pertinente.
+- Nuxt 4, Vue 3, TypeScript, Bun 1.5.x, Biome 2 et `@wissem-industries/ui`. Installer avec `bun install --frozen-lockfile`; utiliser `bun run check` avant une livraison pertinente.
 - Le contact utilise les variables `NUXT_TELEGRAM_BOT_TOKEN` et `NUXT_TELEGRAM_CHAT_ID`; Plausible utilise ses variables publiques documentées dans `.env.example`. Ne jamais copier de valeurs réelles dans Git ou les logs.
 - Woodpecker vérifie push/PR. Les tags `v*` alignés sur `package.json.version` publient l’image GHCR et déclenchent le webhook Dokploy.
 - L’image est construite une seule fois, sur `main`, sous `sha-<commit>`. Le tag ne recompile rien : `promote-image.mjs` donne à cette image la version et `latest`, puis la pipeline attend que `/health` annonce cette version. Ne taguer qu’une fois la pipeline de `main` terminée.
