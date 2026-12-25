@@ -21,6 +21,18 @@ test.describe('Wissem UI host', () => {
     })
   }
 
+  // A version sent to Cloudflare is tried there before it is published.
+  test('the address of a version shows the same page, without reloading it', async ({ page }) => {
+    let openings = 0
+    page.on('request', (request) => {
+      if (request.isNavigationRequest()) openings++
+    })
+    await page.goto(uiHost('/en').replace('//ui.', '//0a1b2c3d-wsm-ui.'))
+    await page.waitForLoadState('networkidle')
+    await expect(page.locator('h1')).toHaveText('Wissem UI')
+    expect(openings).toBe(1)
+  })
+
   for (const [path, name, target] of [
     ['/', 'Projets', '/projects'],
     ['/en', 'Projects', '/en/projects'],
