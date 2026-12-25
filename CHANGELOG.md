@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+
+- The CI installs the private packages with a token that can only read them. The one that publishes is kept for the steps that publish.
+
 ## [1.10.2] - 2026-12-24
 
 ### Fixed
