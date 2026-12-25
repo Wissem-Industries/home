@@ -1,5 +1,8 @@
 <script setup lang="ts">
-const { content } = usePortfolioContent()
+import { hostedCopy } from '#shared/content/hosting'
+
+const { content, locale } = usePortfolioContent()
+const { hosting } = useRuntimeConfig().public
 const { canonicalUrl, homeUrl } = useSiteSeo()
 
 usePageSeo(
@@ -18,5 +21,5 @@ useBreadcrumbJsonLd(
 </script>
 
 <template>
-  <LegalDocument :page="content.pages.privacy" :copy="content.privacy" />
+  <LegalDocument :page="content.pages.privacy" :copy="hostedCopy(content.privacy, 'privacy', locale, hosting)" />
 </template>

@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { inspectPage } from '@wissem-industries/ui/testing/page.js'
+import { UI_ADDRESS, UI_HOST } from './hosts'
 
-// playwright.config.ts serves the UI host on ui.localhost, next to the main site on localhost.
-const uiHost = (path: string) => new URL(path, 'http://ui.localhost:4173').toString()
+const uiHost = (path: string) => new URL(path, UI_HOST).toString()
+const uiAddress = (path: string) => new URL(path, UI_ADDRESS).toString()
 
 test.describe('Wissem UI host', () => {
   // The root follows the browser language, as on the main site.
@@ -16,7 +17,7 @@ test.describe('Wissem UI host', () => {
       expect(await inspectPage(page, uiHost(path))).toEqual([])
       await expect(page.locator('h1')).toHaveText('Wissem UI')
       await expect(page.getByRole('heading', { level: 2, name: heading })).toBeVisible()
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', uiHost(path))
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', uiAddress(path))
     })
   }
 
@@ -42,17 +43,17 @@ test.describe('Wissem UI host', () => {
   test('the main site sends /ui to the UI host', async ({ request }) => {
     const fr = await request.get('/ui', { maxRedirects: 0 })
     expect(fr.status()).toBe(301)
-    expect(fr.headers().location).toBe(uiHost('/'))
+    expect(fr.headers().location).toBe(uiAddress('/'))
 
     const en = await request.get('/en/ui', { maxRedirects: 0 })
     expect(en.status()).toBe(301)
-    expect(en.headers().location).toBe(uiHost('/en'))
+    expect(en.headers().location).toBe(uiAddress('/en'))
   })
 
   test('the UI host has its own sitemap', async ({ request }) => {
     const sitemap = await (await request.get(uiHost('/sitemap.xml'))).text()
-    expect(sitemap).toContain(`<loc>${uiHost('/')}</loc>`)
-    expect(sitemap).toContain(`<loc>${uiHost('/en')}</loc>`)
+    expect(sitemap).toContain(`<loc>${uiAddress('/')}</loc>`)
+    expect(sitemap).toContain(`<loc>${uiAddress('/en')}</loc>`)
     expect(sitemap).not.toContain('/projects')
   })
 })

@@ -1,3 +1,5 @@
+import { SECURITY_HEADERS } from '#shared/utils/security-headers'
+
 // Security headers for every response, and a Content Security Policy for the HTML pages.
 //
 // Scripts and styles stay on this origin. The pages served without Vue only accept their own
@@ -17,21 +19,12 @@ const CONTENT_SECURITY_POLICY = [
   'upgrade-insecure-requests',
 ].join('; ')
 
-const HEADERS: Record<string, string> = {
-  'strict-transport-security': 'max-age=31536000',
-  'x-content-type-options': 'nosniff',
-  'x-frame-options': 'DENY',
-  'referrer-policy': 'strict-origin-when-cross-origin',
-  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
-  'cross-origin-opener-policy': 'same-origin',
-}
-
 export default defineNitroPlugin((nitroApp) => {
   // The dev server needs inline evaluation and websockets for hot reload.
   if (import.meta.dev) return
 
   nitroApp.hooks.hook('beforeResponse', (event) => {
-    setResponseHeaders(event, HEADERS)
+    setResponseHeaders(event, SECURITY_HEADERS)
     removeResponseHeader(event, 'x-powered-by')
     const contentType = String(getResponseHeader(event, 'content-type') ?? '')
     if (contentType.startsWith('text/html')) {

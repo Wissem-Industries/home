@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- The site can be served by Cloudflare: the pages of the tested version are kept as files with their headers, compared with the server, and opened in a browser before each release. Visitors still reach the server until the domain moves.
+- The resume, the contact form, the language of the home page and the error pages work the same way there, and a new resume shows without a release of the site.
+- The language of a page is remembered by the page itself, so that `/` opens in it.
+- The project page says that the self-managed server hosts the applications, no longer every product.
+
 ## [1.10.2] - 2026-12-24
 
 ### Fixed
