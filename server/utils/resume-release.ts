@@ -48,6 +48,43 @@ export function buildResumeRelease(
   }
 }
 
+/** The version stored by the last run of the CV pipeline, dated from its file. */
+export async function readLatestRelease(timeout = 10_000): Promise<ResumeRelease> {
+  const response = await fetch(`${RESUME_BASE_URL}/VERSION`, {
+    signal: AbortSignal.timeout(timeout),
+  })
+  if (!response.ok) throw new Error(`Resume storage returned ${response.status}`)
+  const lastModified = response.headers.get('last-modified')
+  const modified = lastModified ? new Date(lastModified) : undefined
+  const publishedAt = modified && !Number.isNaN(modified.getTime()) ? modified.toISOString() : ''
+  return buildResumeRelease((await response.text()).trim(), publishedAt)
+}
+
+// Counted on the server: works without JavaScript, through content blockers and for direct links.
+const AUTOMATED_CLIENT = /bot|crawl|spider|curl|wget|python|httpclient|preview|headless/i
+
+export function isResumeReader(userAgent?: string | null) {
+  return Boolean(userAgent) && !AUTOMATED_CLIENT.test(userAgent as string)
+}
+
+/** Body of the Plausible event of a download. */
+export function downloadEvent(download: {
+  domain: string
+  url: string
+  referrer?: string | null
+  locale: ResumeLocale
+  version: string
+}) {
+  const { domain, url, referrer = null, locale, version } = download
+  return JSON.stringify({
+    name: 'CV download',
+    domain,
+    url,
+    referrer,
+    props: { langue: locale, version },
+  })
+}
+
 // Reads the latest release on every call. The last valid release is only a fallback when a read fails.
 export function createLatestReleaseReader(
   read: () => Promise<ResumeRelease>,

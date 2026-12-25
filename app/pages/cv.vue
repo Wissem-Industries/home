@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { RESUME_BASE_URL, resumeAssetName } from '#shared/utils/resume'
+import { RESUME_BASE_URL, resumeAssetName, resumeDate } from '#shared/utils/resume'
 import { toAbsoluteSiteUrl } from '#shared/utils/site'
 
 const { content, locale } = usePortfolioContent()
 const { canonicalUrl, homeUrl, siteUrl } = useSiteSeo()
 const localePath = useLocalePath()
 
+// The attributes `data-cv-*` mark what cloudflare/resume.ts brings up to date after a new resume.
 const { data: release } = await useFetch('/api/cv', { key: 'cv-release' })
 
 const isFrench = computed(() => locale.value === 'fr')
@@ -23,9 +24,7 @@ const previewSource = computed(() =>
 )
 const updated = computed(() => {
   if (!release.value?.publishedAt) return null
-  return new Intl.DateTimeFormat(locale.value === 'fr' ? 'fr-FR' : 'en-GB', {
-    dateStyle: 'long',
-  }).format(new Date(release.value.publishedAt))
+  return resumeDate(release.value.publishedAt, locale.value)
 })
 
 usePageSeo(
@@ -116,8 +115,8 @@ useBreadcrumbJsonLd(
               class="px-0"
             />
             <p v-if="release?.version" class="font-mono text-xs text-muted">
-              {{ content.resumePage.versionLabel }} {{ release.version }}
-              <template v-if="updated"> · {{ content.resumePage.updatedLabel }} {{ updated }}</template>
+              {{ content.resumePage.versionLabel }} <span data-cv-version>{{ release.version }}</span>
+              <template v-if="updated"> · {{ content.resumePage.updatedLabel }} <span data-cv-date>{{ updated }}</span></template>
             </p>
           </div>
         </div>
@@ -134,6 +133,7 @@ useBreadcrumbJsonLd(
         />
         <NuxtImg
           v-if="previewSource"
+          data-cv-preview
           :src="previewSource"
           :alt="content.resumePage.previewAlt"
           width="1191"

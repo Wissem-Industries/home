@@ -330,7 +330,7 @@ export const fr = {
     infrastructure: {
       title: 'Infrastructure auto-hébergée',
       description:
-        'Serveur Linux auto-administré qui héberge tous les produits : services Docker, intégration continue Woodpecker et déploiement sur Dokploy, HTTPS, en-têtes de sécurité et limitation de débit, supervision avec Grafana.',
+        'Serveur Linux auto-administré qui héberge les applications : services Docker, intégration continue Woodpecker et déploiement sur Dokploy, HTTPS, en-têtes de sécurité et limitation de débit, supervision avec Grafana.',
     },
     'wissem-ui': {
       title: 'Wissem UI et portfolio',

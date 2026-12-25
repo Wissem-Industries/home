@@ -330,7 +330,7 @@ export const en = {
     infrastructure: {
       title: 'Self-hosted infrastructure',
       description:
-        'Self-managed Linux server hosting every product: Docker services, continuous integration with Woodpecker and deployment on Dokploy, HTTPS, security headers and rate limiting, monitoring with Grafana.',
+        'Self-managed Linux server hosting the applications: Docker services, continuous integration with Woodpecker and deployment on Dokploy, HTTPS, security headers and rate limiting, monitoring with Grafana.',
     },
     'wissem-ui': {
       title: 'Wissem UI and portfolio',

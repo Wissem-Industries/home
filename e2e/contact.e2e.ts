@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { SENT_PAGE } from './hosts'
 
 const valid = {
   name: 'Ada Lovelace',
@@ -96,13 +97,13 @@ test.describe('contact form', () => {
       maxRedirects: 0,
     })
     expect(answer.status()).toBe(303)
-    expect(answer.headers().location).toBe('/en/contact?sent')
+    expect(answer.headers().location).toBe(`/en${SENT_PAGE}`)
 
     const page = await browser.newPage({ javaScriptEnabled: false })
     await page.goto('/contact')
     await page.getByRole('button', { name: 'Envoyer le message' }).click()
     await expect(page, 'the browser asks for the missing fields').toHaveURL(/\/contact$/)
-    await page.goto('/contact?sent')
+    await page.goto(SENT_PAGE)
     await expect(page.getByRole('status')).toContainText('Message envoyé.')
     await page.close()
   })

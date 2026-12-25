@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wsm-ui",
+  "main": "ui.ts",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "../.output/cloudflare/ui",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    // The root depends on the visitor. The other pages are only files, except when they are asked
+    // with a slash at the end.
+    "run_worker_first": ["/", "/*/"]
+  },
+  "vars": { "WSM_ANALYTICS_HOST": "https://analytics.wissem.pro" },
+  // Every version sent by main has its own address, to try it before it is published.
+  "workers_dev": true,
+  "preview_urls": true,
+  // Errors only: the log of each request would keep the addresses of the visitors.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}

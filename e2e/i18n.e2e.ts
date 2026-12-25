@@ -50,6 +50,38 @@ test.describe('language', () => {
     await context.close()
   })
 
+  test('a page opened from elsewhere gives its language to the root', async ({ browser }) => {
+    const context = await browser.newContext({ locale: 'en-GB' })
+    const page = await context.newPage()
+    await page.goto('/projects')
+    await page.waitForLoadState('networkidle')
+    await page.goto('/')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr')
+    await context.close()
+  })
+
+  for (const [path, title] of [
+    ['/une-page', 'Page introuvable'],
+    ['/en/a-page', 'Page not found'],
+  ] as const) {
+    test(`${path} says in its language that it does not exist`, async ({ browser }) => {
+      const context = await browser.newContext({ locale: 'fr-FR' })
+      const page = await context.newPage()
+      const problems: string[] = []
+      page.on('pageerror', (error) => problems.push(error.message))
+      page.on('console', (message) => {
+        if (message.type() === 'error' && !message.text().includes('404'))
+          problems.push(message.text())
+      })
+      const response = await page.goto(path, { waitUntil: 'networkidle' })
+      expect(response?.status()).toBe(404)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)
+      await expect(page.getByText(path, { exact: true })).toBeVisible()
+      expect(problems).toEqual([])
+      await context.close()
+    })
+  }
+
   test('the sitemap lists both languages', async ({ request }) => {
     const sitemap = await (await request.get('/sitemap.xml')).text()
     expect(sitemap).toContain('hreflang="en"')
