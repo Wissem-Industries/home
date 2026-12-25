@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { canonicalPagePath, toLocalizedPath } from './site'
+import { canonicalPagePath, isUiHost, toLocalizedPath } from './site'
 
 describe('toLocalizedPath', () => {
   test('leaves the default locale unprefixed', () => {
@@ -26,5 +26,19 @@ describe('canonicalPagePath', () => {
     expect(canonicalPagePath('/projects')).toBeUndefined()
     expect(canonicalPagePath('/_nuxt/Entry.js')).toBeUndefined()
     expect(canonicalPagePath('/unknown/')).toBeUndefined()
+  })
+})
+
+describe('isUiHost', () => {
+  test('knows the host of the UI page and the addresses where its versions are tried', () => {
+    expect(isUiHost('ui.wissem.pro')).toBe(true)
+    expect(isUiHost('ui.localhost')).toBe(true)
+    expect(isUiHost('wsm-ui.account.workers.dev')).toBe(true)
+    expect(isUiHost('0a1b2c3d-wsm-ui.account.workers.dev')).toBe(true)
+  })
+
+  test('leaves the main site alone', () => {
+    expect(isUiHost('www.wissem.pro')).toBe(false)
+    expect(isUiHost('0a1b2c3d-wsm-home.account.workers.dev')).toBe(false)
   })
 })

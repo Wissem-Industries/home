@@ -15,6 +15,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - The language of a page is remembered by the page itself, so that `/` opens in it.
 - The project page says that the self-managed server hosts the applications, no longer every product.
 
+### Fixed
+
+- The UI page opens on the address where Cloudflare shows a version before it is published. It used to reload forever there, because it only knew its host by `ui.`.
+
 ## [1.10.2] - 2026-12-24
 
 ### Fixed

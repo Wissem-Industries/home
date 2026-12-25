@@ -64,8 +64,12 @@ export const SITE_ROUTES = [
  */
 export const UI_PAGE_PATH = '/ui'
 
+// Its versions on Cloudflare are tried on `<version>-wsm-ui.<account>.workers.dev` before they are
+// published: without that name, the page takes the routes of the main site and reloads forever.
+const UI_HOST_NAME = /^ui\.|(^|-)wsm-ui\./
+
 export function isUiHost(hostname: string) {
-  return hostname.startsWith('ui.')
+  return UI_HOST_NAME.test(hostname)
 }
 
 export function isUiPagePath(path: string) {
