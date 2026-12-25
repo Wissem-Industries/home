@@ -1,17 +1,14 @@
 import {
-  buildResumeRelease,
   createLatestReleaseReader,
+  downloadEvent,
   findResumeAsset,
-  RESUME_BASE_URL,
+  isResumeReader,
   type ResumeKind,
   type ResumeLocale,
-  type ResumeRelease,
+  readLatestRelease,
 } from './resume-release'
 
 const CACHE_SECONDS = 15 * 60
-
-// Counted on the server: works without JavaScript, through content blockers and for direct links.
-const AUTOMATED_CLIENT = /bot|crawl|spider|curl|wget|python|httpclient|preview|headless/i
 
 function trackDownload(
   event: Parameters<typeof setResponseHeader>[0],
@@ -20,18 +17,17 @@ function trackDownload(
 ) {
   const { domain } = useRuntimeConfig(event).public.plausible as { domain?: string }
   const apiHost = plausibleApiHost(event)
-  const userAgent = getRequestHeader(event, 'user-agent') ?? ''
-  if (!apiHost || !domain || !userAgent || AUTOMATED_CLIENT.test(userAgent)) return
+  if (!apiHost || !domain || !isResumeReader(getRequestHeader(event, 'user-agent'))) return
   const url = getRequestURL(event, { xForwardedHost: true, xForwardedProto: true })
   const tracking = fetch(`${apiHost}/api/event`, {
     method: 'POST',
     headers: plausibleHeaders(event, 'application/json'),
-    body: JSON.stringify({
-      name: 'CV download',
+    body: downloadEvent({
       domain,
       url: url.href,
-      referrer: getRequestHeader(event, 'referer') ?? null,
-      props: { langue: locale, version },
+      referrer: getRequestHeader(event, 'referer'),
+      locale,
+      version,
     }),
     signal: AbortSignal.timeout(5000),
   }).catch((error) => console.warn('Resume download not tracked', error))
@@ -44,18 +40,7 @@ const contentTypes: Record<ResumeKind, string> = {
   social: 'image/png',
 }
 
-async function readLatestRelease(): Promise<ResumeRelease> {
-  const response = await fetch(`${RESUME_BASE_URL}/VERSION`, {
-    signal: AbortSignal.timeout(10_000),
-  })
-  if (!response.ok) throw new Error(`Resume storage returned ${response.status}`)
-  const lastModified = response.headers.get('last-modified')
-  const modified = lastModified ? new Date(lastModified) : undefined
-  const publishedAt = modified && !Number.isNaN(modified.getTime()) ? modified.toISOString() : ''
-  return buildResumeRelease((await response.text()).trim(), publishedAt)
-}
-
-export const fetchLatestRelease = createLatestReleaseReader(readLatestRelease)
+export const fetchLatestRelease = createLatestReleaseReader(() => readLatestRelease())
 
 // The download URL contains the release tag: a new release never serves the previous file.
 const fetchAsset = defineCachedFunction(

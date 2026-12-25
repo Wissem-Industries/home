@@ -27,6 +27,9 @@ export default defineNuxtConfig({
     quality: 80,
     screens: { sm: 640, md: 768, lg: 1024, xl: 1280 },
   },
+  // The Wissem UI host keeps Vue: its icons come with the scripts, since Cloudflare has no server
+  // to ask for a missing one.
+  icon: { clientBundle: { scan: { globInclude: ['app/**/*.{vue,ts}', 'shared/**/*.ts'] } } },
   runtimeConfig: {
     telegramBotToken: '',
     telegramChatId: '',
@@ -34,6 +37,8 @@ export default defineNuxtConfig({
       siteUrl,
       uiSiteUrl,
       assetVersion: pkg.version,
+      // `cloudflare` in the pages written by cloudflare/build.mjs: the legal texts name the host.
+      hosting: '',
       // Day of the build, given as the last modification of the pages (sitemap, ProfilePage).
       builtAt: new Date().toISOString().slice(0, 10),
     },
@@ -43,6 +48,8 @@ export default defineNuxtConfig({
     defaultLocale: 'fr',
     baseUrl: siteUrl,
     langDir: 'locales',
+    // The texts of each language are files, which Cloudflare can serve by itself.
+    experimental: { prerenderMessages: true },
     locales: [
       { code: 'fr', language: 'fr-FR', name: 'Français', file: 'fr.json' },
       { code: 'en', language: 'en-GB', name: 'English', file: 'en.json' },

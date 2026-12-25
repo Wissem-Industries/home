@@ -3,6 +3,7 @@ import {
   buildResumeRelease,
   createLatestReleaseReader,
   findResumeAsset,
+  isResumeReader,
   resumeAssetName,
 } from './resume-release'
 
@@ -42,6 +43,13 @@ describe('resume release', () => {
     expect(findResumeAsset(built, 'en', 'social')?.browser_download_url).toBe(
       'https://cdn.test/cv/v1.2.0/CV_Wissem_Badraoui_EN_SOCIAL.png',
     )
+  })
+
+  test('counts people, not robots nor command lines', () => {
+    expect(isResumeReader('Mozilla/5.0 (Macintosh) Safari/605.1.15')).toBe(true)
+    for (const agent of [undefined, '', 'curl/8.9', 'Googlebot/2.1']) {
+      expect(isResumeReader(agent)).toBe(false)
+    }
   })
 
   test('rejects an unexpected stored version', () => {

@@ -2,8 +2,10 @@
 // Wissem UI, the contact form and the visit counter.
 import { startLight } from '@wissem-industries/ui/app/light'
 import { startContactForm } from './contact'
+import { rememberLanguage } from './language'
 
 startLight()
+rememberLanguage()
 
 const form = document.querySelector<HTMLFormElement>('form[data-contact]')
 if (form) startContactForm(form)

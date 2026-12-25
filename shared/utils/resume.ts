@@ -8,3 +8,10 @@ export function resumeAssetName(locale: ResumeLocale, kind: ResumeKind) {
   const base = `CV_Wissem_Badraoui_${locale.toUpperCase()}`
   return kind === 'social' ? `${base}_SOCIAL.png` : `${base}.${kind}`
 }
+
+export function resumeDate(publishedAt: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === 'fr' ? 'fr-FR' : 'en-GB', {
+    dateStyle: 'long',
+    timeZone: 'Europe/Paris',
+  }).format(new Date(publishedAt))
+}
