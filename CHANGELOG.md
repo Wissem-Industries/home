@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.10.4] - 2026-12-30
+
 ### Security
 
 - The contact form no longer passes on the messages of bots that post it without opening the page. The way in for browsers without JavaScript, open since 1.10.2, now requires a request sent by a browser from the site itself, and a message without a link; the page says so. No captcha, and nothing changes with JavaScript.
