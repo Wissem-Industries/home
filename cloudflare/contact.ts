@@ -1,5 +1,5 @@
 // The contact form, with the same rules as the server (server/api/contact.post.ts).
-import { type ContactErrorCode, parseContactBody } from '../shared/utils/contact'
+import { acceptsPlainForm, type ContactErrorCode, parseContactBody } from '../shared/utils/contact'
 import { CONTACT_MAX_BODY_BYTES, deliverContact } from '../shared/utils/contact-delivery'
 import { readLimited } from './analytics'
 import { type Env, json, redirect } from './answers'
@@ -35,6 +35,9 @@ export async function receiveContact(request: Request, env: ContactEnv): Promise
   // Bots get the same answer as a delivered message, so they learn nothing.
   if (isBot) return accept()
   if (!payload) return fail(400, 'INVALID_PAYLOAD')
+  if (plain && !acceptsPlainForm(payload, request.headers.get('sec-fetch-site'))) {
+    return fail(400, 'INVALID_PAYLOAD')
+  }
 
   const { NUXT_TELEGRAM_BOT_TOKEN: token, NUXT_TELEGRAM_CHAT_ID: chat } = env
   if (!token || !chat) return fail(503, 'SERVICE_UNAVAILABLE')

@@ -64,6 +64,8 @@ export interface ContactFormCopy {
   responseHint: string
   privacyNotice: string
   privacyLink: string
+  /** Shown when the page runs without its script. */
+  noScriptHint: string
   validation: Record<'name' | 'email' | 'subject' | 'message', string>
   honeypotLabel: string
   messages: {
