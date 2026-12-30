@@ -108,6 +108,32 @@ test.describe('contact form', () => {
     await page.close()
   })
 
+  test('refuses a form posted without the page, or with a link', async ({ browser, request }) => {
+    // An address of its own: the other tests also count towards the limit.
+    const visitor = { 'cf-connecting-ip': '192.0.2.10' }
+    const post = (form: typeof valid, headers: Record<string, string> = {}) =>
+      request.post('/api/contact', {
+        form,
+        headers: { ...visitor, ...headers },
+        maxRedirects: 0,
+      })
+    const spam = { ...valid, message: 'Read the news and earn https://spam.example/news' }
+    const fromPage = { 'sec-fetch-site': 'same-origin' }
+    expect((await post(valid)).status()).toBe(400)
+    expect((await post(spam, fromPage)).status()).toBe(400)
+    // Accepted, then stopped by the missing Telegram credentials.
+    expect((await post(valid, fromPage)).status()).toBe(503)
+
+    const page = await browser.newPage({ javaScriptEnabled: false, extraHTTPHeaders: visitor })
+    await page.goto('/contact')
+    await expect(page.getByText(/Sans JavaScript, un message qui contient un lien/)).toBeVisible()
+    await fill(page)
+    const answer = page.waitForResponse('**/api/contact?lang=fr')
+    await page.getByRole('button', { name: 'Envoyer le message' }).click()
+    expect((await answer).status(), 'a real browser is let through').toBe(503)
+    await page.close()
+  })
+
   test('keeps the honeypot out of reach of people and assistive technologies', async ({ page }) => {
     await page.goto('/contact')
     await page.waitForLoadState('networkidle')

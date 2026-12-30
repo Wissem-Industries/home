@@ -75,6 +75,17 @@ export function createEmptyContactPayload(): ContactPayload & { website: string 
   return { name: '', email: '', subject: '', message: '', website: '' }
 }
 
+const LINK = /https?:|www\.|\.[a-z]{2,}\//i
+
+/**
+ * A form sent without the script of the page is the way in of bots that post forms without a
+ * browser. Every browser says where such a request comes from (Sec-Fetch-Site); these bots do
+ * not, and their messages carry a link. The page tells people that links are refused there.
+ */
+export function acceptsPlainForm(payload: ContactPayload, fetchSite: string | null | undefined) {
+  return fetchSite === 'same-origin' && !Object.values(payload).some((text) => LINK.test(text))
+}
+
 /** Validates a request body. A filled honeypot field marks the sender as a bot. */
 export function parseContactBody(body: unknown) {
   const result = v.safeParse(apiSchema, body)

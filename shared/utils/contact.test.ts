@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import * as v from 'valibot'
-import { CONTACT_LIMITS, createContactSchema, parseContactBody } from './contact'
+import { acceptsPlainForm, CONTACT_LIMITS, createContactSchema, parseContactBody } from './contact'
 
 const messages = { name: 'n', email: 'e', subject: 's', message: 'm' }
 const valid = {
@@ -38,6 +38,34 @@ describe('contact schema', () => {
   test('rejects a body that is not an object', () => {
     expect(parseContactBody(null).payload).toBeUndefined()
     expect(parseContactBody('text').payload).toBeUndefined()
+  })
+})
+
+describe('form sent without its script', () => {
+  const payload = {
+    name: 'Ada et/ou Grace',
+    email: 'ada@example.com',
+    subject: 'Stage 2027',
+    message: 'Bonjour, mon site est example.com. Merci de me répondre.',
+  }
+
+  test('accepts a browser on the site', () => {
+    expect(acceptsPlainForm(payload, 'same-origin')).toBe(true)
+  })
+
+  test('refuses what does not come from the page', () => {
+    for (const site of [undefined, null, 'none', 'same-site', 'cross-site']) {
+      expect(acceptsPlainForm(payload, site)).toBe(false)
+    }
+  })
+
+  test('refuses a link in any field', () => {
+    for (const link of ['https://spam.example/a', 'HTTP://spam.example', 'telegra.ph/News-1']) {
+      expect(acceptsPlainForm({ ...payload, message: `Earn now ${link}` }, 'same-origin')).toBe(
+        false,
+      )
+      expect(acceptsPlainForm({ ...payload, subject: link }, 'same-origin')).toBe(false)
+    }
   })
 })
 

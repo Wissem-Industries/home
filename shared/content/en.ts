@@ -482,6 +482,8 @@ export const en = {
     responseHint: 'Reply as soon as possible.',
     privacyNotice: 'The information provided is used only to process your request.',
     privacyLink: 'Privacy policy',
+    noScriptHint:
+      'Without JavaScript, a message that contains a link is refused. You can write to the email address on this page.',
     validation: {
       name: 'The name must be between 2 and 100 characters.',
       email: 'The email address is invalid.',

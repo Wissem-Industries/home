@@ -1,5 +1,5 @@
 import type { ContactErrorCode } from '#shared/utils/contact'
-import { parseContactBody } from '#shared/utils/contact'
+import { acceptsPlainForm, parseContactBody } from '#shared/utils/contact'
 import { CONTACT_MAX_BODY_BYTES, deliverContact } from '#shared/utils/contact-delivery'
 import { allowContactRequest } from '../utils/contact-rate-limit'
 
@@ -35,6 +35,9 @@ export default defineEventHandler(async (event) => {
   // Bots get the same answer as a delivered message, so they learn nothing.
   if (isBot) return accept()
   if (!payload) fail(400, 'INVALID_PAYLOAD')
+  if (plain && !acceptsPlainForm(payload, getRequestHeader(event, 'sec-fetch-site'))) {
+    fail(400, 'INVALID_PAYLOAD')
+  }
 
   const config = useRuntimeConfig(event)
   if (!config.telegramBotToken || !config.telegramChatId) {

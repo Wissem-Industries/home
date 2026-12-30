@@ -164,6 +164,10 @@ useBreadcrumbJsonLd(
             />
           </div>
 
+          <noscript>
+            <p class="text-sm leading-6 text-muted">{{ content.contact.noScriptHint }}</p>
+          </noscript>
+
           <!-- Filled by light/contact.ts, beside the button. -->
           <p
             role="status"
